@@ -29,7 +29,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /**
- * SuperShade Plus's own settings: Spicy Lyrics' live activity, where along the top a swipe opens
+ * SuperShade Plus's own settings: where along the top a swipe opens
  * the shade (with a gap for a dynamic island), how deep that reaches, and the strict block of
  * the system's own shade.
  */
@@ -48,35 +48,6 @@ fun PlusSettingsSection(shizukuConnected: Boolean) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp)) {
-            var spicy by remember { mutableStateOf(PlusSettings.spicyLiveActivity(context)) }
-            SwitchRow(
-                "Spicy Lyrics live activity",
-                "With Spicy Lyrics Plus installed, the media card becomes its live activity: word-synced lyrics, the animated cover and the Canvas. Older Spicy Lyrics builds can also float the lyrics out as an overlay (the pin).",
-                spicy,
-            ) {
-                spicy = it
-                PlusSettings.put(context, PlusSettings.SPICY_LIVE_ACTIVITY, it)
-            }
-            // Whether the link to Spicy Lyrics Plus can work, and what's missing if not.
-            val spicyLink = remember(spicy) { SpicyLink.link(context) }
-            val spicyStatus = when (spicyLink) {
-                SpicyLink.Link.OFF -> null
-                SpicyLink.Link.NOT_INSTALLED -> "Spicy Lyrics Plus isn't installed on this phone."
-                SpicyLink.Link.NEEDS_PERMISSION ->
-                    "Spicy Lyrics Plus is installed, but Android hasn't given SuperShade access to it yet. Update or reinstall SuperShade now that Spicy Lyrics Plus is installed, and it will be granted."
-                SpicyLink.Link.WAITING -> "Spicy Lyrics Plus found. Play a song and open the shade: the lyrics appear on the media card."
-                SpicyLink.Link.CONNECTED -> "Connected to Spicy Lyrics Plus."
-            }
-            if (spicyStatus != null) {
-                Text(
-                    spicyStatus,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (spicyLink == SpicyLink.Link.NEEDS_PERMISSION || spicyLink == SpicyLink.Link.NOT_INSTALLED) MaterialTheme.colorScheme.error
-                    else MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
-            HorizontalDivider(Modifier.padding(vertical = 10.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
             var glow by remember { mutableStateOf(PlusSettings.ambientGlow(context)) }
             SwitchRow(
                 "Ambient glow",

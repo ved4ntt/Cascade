@@ -570,20 +570,17 @@ fun OneUi9MediaCard(
     mediaCollapsed: Boolean = false,
     onToggleCollapse: () -> Unit = {},
 ) {
-    // Plus: Spicy Lyrics' live activity in place of the card while it sends this song, in every panel style.
-    com.supershade.plus.SpicyLiveActivityOr(media.title, media.artist, media.albumArt, onPlayPause, onSkipNext, onSkipPrevious, modifier) {
-        // Plus: the player as One UI 9 draws it (wavy colour seek bar, round buttons, art under the text).
-        com.supershade.plus.OneUi9Player(
-            media = media,
-            onPlayPause = onPlayPause,
-            onSkipNext = onSkipNext,
-            onSkipPrevious = onSkipPrevious,
-            onSeek = onSeek,
-            collapsed = mediaCollapsed,
-            onToggleCollapse = onToggleCollapse,
-            modifier = modifier,
-        )
-    }
+    // Plus: the player as One UI 9 draws it (wavy colour seek bar, round buttons, art under the text).
+    com.supershade.plus.OneUi9Player(
+        media = media,
+        onPlayPause = onPlayPause,
+        onSkipNext = onSkipNext,
+        onSkipPrevious = onSkipPrevious,
+        onSeek = onSeek,
+        collapsed = mediaCollapsed,
+        onToggleCollapse = onToggleCollapse,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -1213,10 +1210,7 @@ fun NothingMediaCard(
     mediaCollapsed: Boolean = false,
     onToggleCollapse: () -> Unit = {},
 ) {
-    // Plus: Spicy Lyrics' live activity in place of the card while it sends this song, in every panel style.
-    com.supershade.plus.SpicyLiveActivityOr(media.title, media.artist, media.albumArt, onPlayPause, onSkipNext, onSkipPrevious, modifier) {
-        NothingMediaCardBody(media, onPlayPause, onSkipNext, onSkipPrevious, onSeek, modifier, mediaCollapsed, onToggleCollapse)
-    }
+    NothingMediaCardBody(media, onPlayPause, onSkipNext, onSkipPrevious, onSeek, modifier, mediaCollapsed, onToggleCollapse)
 }
 
 @Composable
@@ -1603,10 +1597,7 @@ fun CyberpunkMediaCard(
     mediaCollapsed: Boolean = false,
     onToggleCollapse: () -> Unit = {},
 ) {
-    // Plus: Spicy Lyrics' live activity in place of the card while it sends this song, in every panel style.
-    com.supershade.plus.SpicyLiveActivityOr(media.title, media.artist, media.albumArt, onPlayPause, onSkipNext, onSkipPrevious, modifier) {
-        CyberpunkMediaCardBody(media, onPlayPause, onSkipNext, onSkipPrevious, onSeek, modifier, mediaCollapsed, onToggleCollapse)
-    }
+    CyberpunkMediaCardBody(media, onPlayPause, onSkipNext, onSkipPrevious, onSeek, modifier, mediaCollapsed, onToggleCollapse)
 }
 
 @Composable
@@ -1997,10 +1988,7 @@ fun PureMaterialMediaCard(
     mediaCollapsed: Boolean = false,
     onToggleCollapse: () -> Unit = {},
 ) {
-    // Plus: Spicy Lyrics' live activity in place of the card while it sends this song, in every panel style.
-    com.supershade.plus.SpicyLiveActivityOr(media.title, media.artist, media.albumArt, onPlayPause, onSkipNext, onSkipPrevious, modifier) {
-        PureMaterialMediaCardBody(media, onPlayPause, onSkipNext, onSkipPrevious, onSeek, modifier, mediaCollapsed, onToggleCollapse)
-    }
+    PureMaterialMediaCardBody(media, onPlayPause, onSkipNext, onSkipPrevious, onSeek, modifier, mediaCollapsed, onToggleCollapse)
 }
 
 @Composable
@@ -2158,18 +2146,7 @@ fun MediaCard(
     mediaCollapsed: Boolean = false,
     onToggleCollapse: () -> Unit = {},
 ) {
-    // Plus: Spicy Lyrics' live activity in place of the card while it sends this song.
-    com.supershade.plus.SpicyLiveActivityOr(
-        title = media.title,
-        artist = media.artist,
-        albumArt = media.albumArt,
-        onPlayPause = onPlayPause,
-        onSkipNext = onSkipNext,
-        onSkipPrevious = onSkipPrevious,
-        modifier = modifier,
-    ) {
-        ThemedMediaCard(media, onPlayPause, onSkipNext, onSkipPrevious, onSeek, modifier, mediaCollapsed, onToggleCollapse)
-    }
+    ThemedMediaCard(media, onPlayPause, onSkipNext, onSkipPrevious, onSeek, modifier, mediaCollapsed, onToggleCollapse)
 }
 
 @Composable

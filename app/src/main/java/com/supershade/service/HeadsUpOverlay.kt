@@ -420,39 +420,15 @@ class HeadsUpOverlay(
                                 currentDismissToken = null
                                 handler.removeCallbacksAndMessages(null)
                             }
-                            // Plus: Spicy Lyrics' live activity (Canvas, animated cover, lyrics) when it's sending this song.
-                            com.supershade.plus.SpicyPopupOr(
-                                title = media.title,
-                                artist = media.artist,
-                                albumArt = media.albumArt,
+                            AmbientMediaCard(
+                                media = media,
+                                isAmoled = isAmoled,
                                 onPlayPause = onPlayPause,
                                 onSkipNext = onSkipNext,
                                 onSkipPrevious = onSkipPrevious,
                                 onHide = hide,
-                                onTouch = pauseAutoDismiss,
-                                pinned = mediaPinned,
-                                onPin = { pin ->
-                                    mediaPinned = pin
-                                    if (pin) {
-                                        pauseAutoDismiss()
-                                    } else {
-                                        // Let go: it leaves a few seconds later, as an unpinned one does.
-                                        val letGo = Any()
-                                        currentDismissToken = letGo
-                                        handler.postDelayed({ if (currentDismissToken === letGo) dismissAnimated() }, 3_000L)
-                                    }
-                                },
-                            ) {
-                                AmbientMediaCard(
-                                    media = media,
-                                    isAmoled = isAmoled,
-                                    onPlayPause = onPlayPause,
-                                    onSkipNext = onSkipNext,
-                                    onSkipPrevious = onSkipPrevious,
-                                    onHide = hide,
-                                    onPauseAutoDismiss = pauseAutoDismiss,
-                                )
-                            }
+                                onPauseAutoDismiss = pauseAutoDismiss,
+                            )
                         }
                     }
                 }

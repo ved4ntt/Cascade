@@ -101,14 +101,6 @@ class ShadeService : Service() {
             }
             .launchIn(scope)
 
-        // Plus: Spicy Lyrics' live activity, asked for while the shade is open.
-        com.supershade.plus.SpicyLink.start(this)
-        shadeViewModel.state
-            .map { it.isOpen }
-            .distinctUntilChanged()
-            .onEach { open -> com.supershade.plus.SpicyLink.shadeOpen(this, open) }
-            .launchIn(scope)
-
         // Plus: with the strict block on, the system shade's block is re-asserted now and then
         // and as the screen comes on, in case something lifted it.
         com.supershade.plus.StrictBlock.start(this, scope) { governor.disableExpansion() }
@@ -205,7 +197,6 @@ class ShadeService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
-        com.supershade.plus.SpicyLink.stop(this)
         com.supershade.plus.StrictBlock.stop(this)
         gestureOverlay?.detach()
         gestureOverlay = null

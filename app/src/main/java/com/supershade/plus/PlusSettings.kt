@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.callbackFlow
 object PlusSettings {
     private const val FILE = "supershade_plus"
 
-    const val SPICY_LIVE_ACTIVITY = "spicy_live_activity"
     const val ZONE_START = "gesture_zone_start"
     const val ZONE_END = "gesture_zone_end"
     const val ISLAND_GAP = "gesture_island_gap"
@@ -63,9 +62,6 @@ object PlusSettings {
 
     /** The "active apps" button, and the list of background apps with Stop. */
     fun activeApps(context: Context) = prefs(context).getBoolean(ACTIVE_APPS, true)
-
-    /** Spicy Lyrics' live activity in the shade (with Spicy Lyrics Plus installed). */
-    fun spicyLiveActivity(context: Context) = prefs(context).getBoolean(SPICY_LIVE_ACTIVITY, true)
 
     /** Where across the top the swipe-down zone starts and ends, in percent of the width. */
     fun zoneStart(context: Context) = prefs(context).getInt(ZONE_START, 0).coerceIn(0, 95)
