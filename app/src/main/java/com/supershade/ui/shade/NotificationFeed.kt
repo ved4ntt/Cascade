@@ -114,7 +114,7 @@ fun NotificationAccessCard(
                 textAlign = TextAlign.Center,
             )
             Text(
-                text = "Grant notification listener permission so SuperShade can display, organize into categories, and manage incoming alerts.",
+                text = "Grant notification listener permission so Cascade can display, organize into categories, and manage incoming alerts.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

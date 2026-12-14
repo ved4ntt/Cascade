@@ -1,0 +1,18 @@
+Cascade
+Copyright 2026 the Cascade authors
+
+Cascade is a modified version of SuperShade by thejaustin
+(https://github.com/thejaustin/SuperShade), which states in its README that it is released under
+the Apache License, Version 2.0. The files in this repository have been changed from that work:
+the app was renamed and given a new icon, other panel styles were switched off, the Spicy Lyrics
+integration was removed, and a payment-app accessibility guard and other changes were added.
+
+This product includes software developed by others, each under its own license (Apache License 2.0
+unless noted):
+  - Shizuku API (RikkaApps)
+  - HiddenApiBypass (LSPosed)
+  - Koin (InsertKoin)
+  - AndroidX, Jetpack Compose and Material (Google)
+  - Kotlin and kotlinx libraries (JetBrains)
+
+The name and branding "SuperShade" belong to its author and are not used by this app.

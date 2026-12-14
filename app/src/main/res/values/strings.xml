@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SuperShade Pro</string>
-    <string name="accessibility_service_description">Enables SuperShade to replace the system notification shade seamlessly without ADB or root.</string>
+    <string name="app_name">Cascade</string>
+    <string name="accessibility_service_description">Lets Cascade put its notification shade over the system status bar, without ADB or root. It is switched off while a payment or banking app is open (when Shizuku is running).</string>
 </resources>

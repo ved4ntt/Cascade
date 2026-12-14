@@ -88,10 +88,7 @@ fun PixelMediaCard(
     mediaCollapsed: Boolean = false,
     onToggleCollapse: () -> Unit = {},
 ) {
-    // Plus: Spicy Lyrics' live activity in place of the card while it sends this song, in every panel style.
-    com.supershade.plus.SpicyLiveActivityOr(media.title, media.artist, media.albumArt, onPlayPause, onSkipNext, onSkipPrevious, modifier) {
-        PixelMediaCardBody(media, onPlayPause, onSkipNext, onSkipPrevious, onSeek, modifier, mediaCollapsed, onToggleCollapse)
-    }
+    PixelMediaCardBody(media, onPlayPause, onSkipNext, onSkipPrevious, onSeek, modifier, mediaCollapsed, onToggleCollapse)
 }
 
 @Composable

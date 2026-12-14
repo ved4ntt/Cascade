@@ -29,7 +29,7 @@ class UpdateChecker {
         val conn = (URL("https://api.github.com/repos/$repo/releases/latest").openConnection() as HttpURLConnection).apply {
             setRequestProperty("Accept", "application/vnd.github+json")
             setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
-            setRequestProperty("User-Agent", "SuperShade/$currentVersion")
+            setRequestProperty("User-Agent", "Cascade/$currentVersion")
             connectTimeout = 10_000
             readTimeout    = 10_000
         }

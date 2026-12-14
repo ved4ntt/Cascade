@@ -1,6 +1,7 @@
 package com.supershade.domain.notification
 
 import android.service.notification.StatusBarNotification
+import com.supershade.BuildConfig
 import com.supershade.domain.notification.model.ShadeCategory
 import com.supershade.domain.notification.model.ShadeNotification
 import com.supershade.domain.notification.model.toShadeNotification
@@ -304,7 +305,7 @@ class NotificationRepository(
 
         // Only show a heads-up peek card for genuinely new, non-summary, non-ongoing notifications.
         // Updates to existing notifications or ongoing services shouldn't spam toasts.
-        if (isNew && !shade.isGroupSummary && !shade.isOngoing && shade.packageName != "com.supershade") {
+        if (isNew && !shade.isGroupSummary && !shade.isOngoing && shade.packageName != BuildConfig.APPLICATION_ID) {
             _newNotifications.tryEmit(shade)
         }
     }
@@ -316,7 +317,7 @@ class NotificationRepository(
             _voiceRecorderNotification.value = null
         }
         val removed = _notifications.value.find { it.key == key }
-        if (removed != null && removed.packageName != "com.supershade") {
+        if (removed != null && removed.packageName != BuildConfig.APPLICATION_ID) {
             val record = DismissedNotificationRecord(
                 key = removed.key,
                 packageName = removed.packageName,

@@ -68,9 +68,9 @@ fun UpdateDialog(
                     try {
                         val dm = context.getSystemService(android.app.DownloadManager::class.java)
                         val uri = Uri.parse(apkUrl)
-                        val fileName = "SuperShade-${update.latestVersion}.apk"
+                        val fileName = "Cascade-${update.latestVersion}.apk"
                         val request = android.app.DownloadManager.Request(uri).apply {
-                            setTitle("SuperShade ${update.latestVersion}")
+                            setTitle("Cascade ${update.latestVersion}")
                             setDescription("Downloading update...")
                             setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                             setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, fileName)

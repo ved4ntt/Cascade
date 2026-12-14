@@ -6,8 +6,8 @@ plugins {
 }
 
 // Version can be overridden by CI via: -PversionCode=123 -PversionName=1.2.3
-def appVersionCode = project.findProperty("versionCode")?.toInteger() ?: 61
-def appVersionName = project.findProperty("versionName") ?: "1.9.36"
+def appVersionCode = project.findProperty("versionCode")?.toInteger() ?: 62
+def appVersionName = project.findProperty("versionName") ?: "2.0.0"
 // Plus: the GitHub repository ("owner/name") whose releases the in-app updater offers. CI passes
 // the repository it builds in (-PupdateRepo=owner/name); a local build leaves it empty (no updates).
 def appUpdateRepo = (project.findProperty("updateRepo") ?: "").toString()
@@ -17,7 +17,7 @@ android {
     compileSdk 36
 
     defaultConfig {
-        applicationId "com.supershade"
+        applicationId "app.cascade.shade"
         minSdk 29
         targetSdk 36
         versionCode appVersionCode
@@ -132,10 +132,6 @@ dependencies {
 
     // Serialization (used by UpdateChecker for GitHub JSON)
     implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3'
-
-    // Plus: Spicy Lyrics' live activity plays the Canvas and the animated cover
-    implementation 'androidx.media3:media3-exoplayer:1.5.1'
-    implementation 'androidx.media3:media3-exoplayer-hls:1.5.1'
 
     // Palette (album art dominant color extraction)
     implementation 'androidx.palette:palette-ktx:1.0.0'

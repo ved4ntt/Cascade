@@ -312,7 +312,7 @@ class MainActivity : ComponentActivity() {
                                     is com.supershade.domain.update.UpdateCheckResult.UpToDate -> {
                                         android.widget.Toast.makeText(
                                             this@MainActivity,
-                                            "SuperShade is up to date (v${result.currentVersion})",
+                                            "Cascade is up to date (v${result.currentVersion})",
                                             android.widget.Toast.LENGTH_SHORT,
                                         ).show()
                                     }

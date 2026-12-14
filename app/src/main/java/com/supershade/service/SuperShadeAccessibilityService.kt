@@ -182,8 +182,8 @@ class SuperShadeAccessibilityService : AccessibilityService() {
         var lastBrightnessStep = -1
         var velocityTracker: VelocityTracker? = null
         val density = resources.displayMetrics.density
-        // Responsive pull threshold: 14dp downward motion
-        val dragThreshold = (14f * density).coerceAtLeast(20f)
+        // Responsive pull threshold: a deliberate pull (36dp), so a brush or a tiny push doesn't open it
+        val dragThreshold = (36f * density).coerceAtLeast(40f)
 
         val view = View(this).apply {
             setOnTouchListener { v, event ->
@@ -234,7 +234,7 @@ class SuperShadeAccessibilityService : AccessibilityService() {
                             return@setOnTouchListener true
                         }
 
-                        val isFlingDown = !isBrightnessScrubbing && yVelocity > (750f * density) && deltaY > (8f * density) && deltaY > deltaX * 0.8f
+                        val isFlingDown = !isBrightnessScrubbing && yVelocity > (1000f * density) && deltaY > (20f * density) && deltaY > deltaX * 0.8f
                         val isStandardPull = !isBrightnessScrubbing && deltaY > dragThreshold && deltaY > deltaX * 0.8f
 
                         // Fluid pull trigger: downward fling or standard downward gesture (> 46 degrees)
@@ -455,6 +455,9 @@ class SuperShadeAccessibilityService : AccessibilityService() {
         if (payment) {
             headsUpOverlay.dismissForSafeMode()
             detachAccessibilityTouchCapture()
+            // Payment apps refuse to run while any accessibility service is on: really switch this one off
+            // until the app is left (needs Shizuku). The service is stopped by the system a moment after.
+            com.supershade.plus.PaymentAccessibilityGuard.pause(this, governor)
         } else if (isSuperShadeActive) {
             attachAccessibilityTouchCapture()
         }

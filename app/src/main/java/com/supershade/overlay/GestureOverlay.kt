@@ -82,8 +82,8 @@ class GestureOverlay(
         var lastBrightnessStep = -1
         var velocityTracker: VelocityTracker? = null
         val density = context.resources.displayMetrics.density
-        // Responsive pull threshold: 14dp downward motion
-        val dragThreshold = (14f * density).coerceAtLeast(20f)
+        // Responsive pull threshold: a deliberate pull (36dp), so a brush or a tiny push doesn't open it
+        val dragThreshold = (36f * density).coerceAtLeast(40f)
 
         val view = View(context).apply {
             setOnTouchListener { v, event ->
@@ -131,7 +131,7 @@ class GestureOverlay(
                             return@setOnTouchListener true
                         }
 
-                        val isFlingDown = !isBrightnessScrubbing && yVelocity > (750f * density) && deltaY > (8f * density) && deltaY > deltaX
+                        val isFlingDown = !isBrightnessScrubbing && yVelocity > (1000f * density) && deltaY > (20f * density) && deltaY > deltaX
                         val isStandardPull = !isBrightnessScrubbing && deltaY > dragThreshold && deltaY > deltaX * 1.05f
 
                         // Fluid pull trigger: downward fling or standard downward gesture (> 46 degrees)

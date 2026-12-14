@@ -316,7 +316,7 @@ fun PixelHeader(
                         role = Role.Button,
                     )
                     .semantics {
-                        contentDescription = "Settings. Tap for Android Settings, long press for SuperShade Settings"
+                        contentDescription = "Settings. Tap for Android Settings, long press for Cascade Settings"
                     },
                 contentAlignment = Alignment.Center,
             ) {

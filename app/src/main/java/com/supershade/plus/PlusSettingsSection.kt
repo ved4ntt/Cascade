@@ -29,7 +29,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /**
- * SuperShade Plus's own settings: where along the top a swipe opens
+ * Cascade's own settings: where along the top a swipe opens
  * the shade (with a gap for a dynamic island), how deep that reaches, and the strict block of
  * the system's own shade.
  */
@@ -37,7 +37,7 @@ import kotlinx.coroutines.launch
 fun PlusSettingsSection(shizukuConnected: Boolean) {
     val context = LocalContext.current
     Text(
-        "SuperShade Plus",
+        "Cascade",
         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
         modifier = Modifier.padding(start = 8.dp, top = 20.dp, bottom = 8.dp),
     )
@@ -111,7 +111,7 @@ fun PlusSettingsSection(shizukuConnected: Boolean) {
             var paymentSafe by remember { mutableStateOf(PlusSettings.paymentSafe(context)) }
             SwitchRow(
                 "Payment-safe mode",
-                "Payment and banking apps (Google Pay, PhonePe, Paytm, BHIM, bank apps) refuse to work, or ignore taps, while another app has a window on top of them. With this on, SuperShade takes its edge touch strip and pop-ups down while one of them is open, and puts them back when you leave.",
+                "Payment and banking apps (Google Pay, PhonePe, Paytm, BHIM, bank apps) refuse to work, or ignore taps, while another app has a window on top of them. With this on, Cascade takes its edge touch strip and pop-ups down while one of them is open, and puts them back when you leave. With Shizuku running it also switches Cascade's accessibility service off while the app is open, because these apps refuse to run while any accessibility service is on.",
                 paymentSafe,
             ) {
                 paymentSafe = it

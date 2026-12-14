@@ -575,7 +575,7 @@ fun NotificationHistorySheet(
                                 text = if (searchQuery.isNotBlank())
                                     "Try searching for another keyword or clear the filter."
                                 else
-                                    "Notifications dismissed while SuperShade is active will appear here.",
+                                    "Notifications dismissed while Cascade is active will appear here.",
                                 style = MaterialTheme.typography.bodySmall.copy(
                                     fontFamily = if (theme is ShadeTheme.Cyberpunk) FontFamily.Monospace else FontFamily.Default,
                                 ),

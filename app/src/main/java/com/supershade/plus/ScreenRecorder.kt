@@ -19,7 +19,7 @@ import kotlinx.coroutines.withContext
  */
 object ScreenRecorder {
     private const val FLAG = "/data/local/tmp/supershade_recording"
-    private const val FOLDER = "/sdcard/Movies/SuperShade"
+    private const val FOLDER = "/sdcard/Movies/Cascade"
 
     private val _recording = MutableStateFlow(false)
     val recording: StateFlow<Boolean> = _recording
@@ -55,11 +55,11 @@ object ScreenRecorder {
         // Let the last file finish writing, then make sure it shows in the gallery.
         delay(1_200L)
         withContext(Dispatchers.IO) {
-            val dir = java.io.File(Environment.getExternalStorageDirectory(), "Movies/SuperShade")
+            val dir = java.io.File(Environment.getExternalStorageDirectory(), "Movies/Cascade")
             val files = dir.listFiles()?.map { it.absolutePath }?.toTypedArray() ?: arrayOf("$FOLDER")
             runCatching { MediaScannerConnection.scanFile(context, files, null, null) }
         }
-        toast(context, "Saved to Movies/SuperShade")
+        toast(context, "Saved to Movies/Cascade")
         return false
     }
 

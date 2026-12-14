@@ -103,7 +103,7 @@ private fun localReleaseNotes(version: String): String {
         • Flawless Top Swipe Pull-Down: Completely resolved swipe-down gesture capture from status bar with optimized angle detection (>46°) and relaxed edge margins, ensuring SuperShade reliably opens just like the native system shade
         • Self-Dismissal Race Condition Eliminated: Removed synthetic BACK actions during panel opening so SuperShade stays open smoothly without closing prematurely
         • Deadlock-Free Overlay Lifecycle: Rapid swipes and re-opens within dismissal windows now instantly reopen the shade rather than becoming stuck in an invisible closed state
-        • Reliable Native Shade Suppression: Seamless handoff between native status bar and SuperShade when toggling "Block native system shade" or "Enable SuperShade"
+        • Reliable Native Shade Suppression: Seamless handoff between native status bar and Cascade when toggling "Block native system shade" or "Enable Cascade"
         • Comprehensive Tile Icons: Resolved custom Samsung One UI, Good Lock OHO+, system utilities, and third-party QS tile icons with crisp vector graphics and proper adaptive icon foreground extraction
         • Pristine Notification Cards: Zero red background tinting or exposed delete buttons at rest on all notification cards and grouped feeds
         """.trimIndent()
@@ -218,7 +218,7 @@ private fun localReleaseNotes(version: String): String {
         ✨ Smarter Dismiss Gestures & Good Lock One-Handed Integration
         • Swipe Up Anywhere to Close: Swipe up from anywhere on the shade to dismiss — if Quick Settings is expanded it collapses first, then a second swipe closes the shade entirely
         • Edge-Swipe to Dismiss: Short upward swipe along either the left or right screen edge instantly closes the shade, just like AOSP
-        • Good Lock One-Handed Operation: SuperShade now automatically opens when your Good Lock "Notification Panel" side gesture fires — no settings changes needed on your end, even with the system shade blocked
+        • Good Lock One-Handed Operation: Cascade now automatically opens when your Good Lock "Notification Panel" side gesture fires — no settings changes needed on your end, even with the system shade blocked
         • Samsung Broadcasts Intercepted: All known Good Lock, One-handed mode, and Edge Panel broadcast paths are caught and redirected to SuperShade
         • Public Open API: Any app (Tasker, Bixby Routines, ADB) can open SuperShade via broadcast: com.supershade.action.OPEN_SHADE
         """.trimIndent()
@@ -515,7 +515,7 @@ private fun localReleaseNotes(version: String): String {
         • Live tile state indicators reflect real system settings
         • Tap any notification to launch the app directly
         • One-tap "Open Shade Preview" in Settings
-        • "Block system shade" setting to suppress system panel while SuperShade is active
+        • "Block system shade" setting to suppress system panel while Cascade is active
     """.trimIndent()
     "1.2.3" -> """
         ✨ UI polish
@@ -553,7 +553,7 @@ private data class ReleaseNoteItem(
 
 private fun parseReleaseNotes(raw: String): Pair<String, List<ReleaseNoteItem>> {
     val lines = raw.lines().map { it.trim() }.filter { it.isNotBlank() }
-    val header = lines.firstOrNull { !it.startsWith("•") } ?: "What's new in SuperShade"
+    val header = lines.firstOrNull { !it.startsWith("•") } ?: "What's new in Cascade"
     val items = lines.filter { it.startsWith("•") }.map { line ->
         val content = line.removePrefix("•").trim()
         val parts = content.split(":", limit = 2)
@@ -791,7 +791,7 @@ fun WhatsNewSheet(
                 }
                 val (subtitle, items) = remember(notes) { parseReleaseNotes(notes) }
 
-                if (subtitle.isNotBlank() && subtitle != "What's new in SuperShade") {
+                if (subtitle.isNotBlank() && subtitle != "What's new in Cascade") {
                     Text(
                         text = subtitle.removePrefix("✨").trim(),
                         style = MaterialTheme.typography.titleSmall.copy(
@@ -827,7 +827,7 @@ fun WhatsNewSheet(
                     .height(50.dp),
             ) {
                 Text(
-                    text = "Explore SuperShade",
+                    text = "Explore Cascade",
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                 )
             }

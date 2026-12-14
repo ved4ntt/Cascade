@@ -105,6 +105,10 @@ class ShadeService : Service() {
         // and as the screen comes on, in case something lifted it.
         com.supershade.plus.StrictBlock.start(this, scope) { governor.disableExpansion() }
 
+        // If a payment app left the accessibility service switched off (a killed process, a restart),
+        // switch it back on now.
+        com.supershade.plus.PaymentAccessibilityGuard.restoreIfNeeded(this, governor)
+
         // Show peek cards for new notifications when the shade panel is closed.
         notificationRepo.newNotifications
             .onEach { notification ->
@@ -221,10 +225,10 @@ class ShadeService : Service() {
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "SuperShade",
+            "Cascade",
             NotificationManager.IMPORTANCE_MIN
         ).apply {
-            description = "SuperShade notification shade service"
+            description = "Cascade notification shade service"
             setShowBadge(false)
         }
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
@@ -232,7 +236,7 @@ class ShadeService : Service() {
 
     private fun buildNotification(): Notification =
         Notification.Builder(this, CHANNEL_ID)
-            .setContentTitle("SuperShade active")
+            .setContentTitle("Cascade active")
             .setContentText("Swipe down to open the shade")
             .setSmallIcon(R.drawable.ic_notification_shade)
             .setOngoing(true)

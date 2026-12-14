@@ -290,7 +290,7 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Text(
-                                text = "SuperShade",
+                                text = "Cascade",
                                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                             )
                             Surface(
@@ -395,7 +395,7 @@ fun SettingsScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Enable SuperShade",
+                            text = "Enable Cascade",
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                         )
                         Text(
@@ -1161,7 +1161,7 @@ fun SettingsScreen(
                             text = when {
                                 !shizukuOk && blockSystemShade -> "Panel suppression will enforce as soon as Shizuku connects"
                                 !shizukuOk -> "Requires Shizuku connection to enforce native panel suppression"
-                                blockSystemShade -> "Native panel blocked — SuperShade handles all pulls"
+                                blockSystemShade -> "Native panel blocked — Cascade handles all pulls"
                                 else -> "Native system panel allowed to co-exist"
                             },
                             style = MaterialTheme.typography.bodySmall,
@@ -1180,7 +1180,7 @@ fun SettingsScreen(
             }
         }
 
-        // Plus: Spicy Lyrics' live activity, the swipe zone and the strict block.
+        // Plus: the swipe zone and the strict block.
         com.supershade.plus.PlusSettingsSection(shizukuConnected = shizukuOk)
 
         // =======================================================================
@@ -2803,7 +2803,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
-                            text = "💡 Tip: Customize, reorder, and add tiles directly in SuperShade by tapping the edit pencil in the header.",
+                            text = "💡 Tip: Customize, reorder, and add tiles directly in Cascade by tapping the edit pencil in the header.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -3388,7 +3388,7 @@ fun SettingsScreen(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "SuperShade",
+                            text = "Cascade",
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         )
                         Text(
