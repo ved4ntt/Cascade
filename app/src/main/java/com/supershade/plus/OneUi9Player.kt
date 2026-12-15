@@ -337,13 +337,13 @@ fun OneUi9Player(
         }
     }
     val openPlayer = { if (openPlayerApp(context, mediaRepo, null)) shade.close() }
-    val shape = RoundedCornerShape(28.dp)
+    val shape = RoundedCornerShape(32.dp)
     val art = media.albumArt?.takeIf { !it.isRecycled }
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 6.dp)
+            .padding(horizontal = 14.dp, vertical = 4.dp)
             .clip(shape)
             .background(base.copy(alpha = 0.92f))
             .animateContentSize(spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow)),
@@ -367,7 +367,7 @@ fun OneUi9Player(
                 )
         )
 
-        Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
             // Header: the app, the output ("This Phone"), and the fold.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (appIcon != null) {
@@ -411,7 +411,7 @@ fun OneUi9Player(
                     )
                 }
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(6.dp))
 
             // Song: name, artist and album over the art.
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -421,8 +421,8 @@ fun OneUi9Player(
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
-                            .size(if (collapsed) 52.dp else 88.dp)
-                            .clip(RoundedCornerShape(if (collapsed) 16.dp else 22.dp))
+                            .size(if (collapsed) 46.dp else 68.dp)
+                            .clip(RoundedCornerShape(if (collapsed) 16.dp else 24.dp))
                             .clickable(onClickLabel = "Open the player") { openPlayer() },
                     )
                     Spacer(Modifier.width(14.dp))
@@ -434,7 +434,7 @@ fun OneUi9Player(
                 ) {
                     Text(
                         media.title,
-                        style = MaterialTheme.typography.titleMedium.copy(fontSize = if (collapsed) 16.sp else 19.sp, fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.titleMedium.copy(fontSize = if (collapsed) 15.sp else 17.sp, fontWeight = FontWeight.Bold),
                         color = Color.White,
                         maxLines = if (collapsed) 1 else 2,
                         overflow = TextOverflow.Ellipsis,
@@ -464,7 +464,7 @@ fun OneUi9Player(
 
             if (!collapsed) {
                 if (duration > 0L) {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(4.dp))
                     WavyProgress(
                         position = position,
                         duration = duration,
@@ -479,7 +479,7 @@ fun OneUi9Player(
                         TimeText(position, countDown = true, duration = duration)
                     }
                 }
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(2.dp))
                 // Controls: round buttons in the middle, the player's own extras loose at the sides.
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Row(
@@ -491,14 +491,14 @@ fun OneUi9Player(
                             if (button.kind != MediaExtras.Kind.Repeat) MediaExtraButton(button, 36.dp, Color.White) { haptics.lightTap() }
                         }
                     }
-                    PlayerCircleButton(Icons.Rounded.SkipPrevious, "Previous", 48.dp, Color.White.copy(alpha = 0.16f), Color.White) {
+                    PlayerCircleButton(Icons.Rounded.SkipPrevious, "Previous", 42.dp, Color.White.copy(alpha = 0.16f), Color.White) {
                         haptics.lightTap()
                         onSkipPrevious()
                     }
-                    Spacer(Modifier.width(12.dp))
-                    PlayPauseButton(media.isPlaying, 60.dp, light, haptics, onPlayPause)
-                    Spacer(Modifier.width(12.dp))
-                    PlayerCircleButton(Icons.Rounded.SkipNext, "Next", 48.dp, Color.White.copy(alpha = 0.16f), Color.White) {
+                    Spacer(Modifier.width(10.dp))
+                    PlayPauseButton(media.isPlaying, 54.dp, light, haptics, onPlayPause)
+                    Spacer(Modifier.width(10.dp))
+                    PlayerCircleButton(Icons.Rounded.SkipNext, "Next", 42.dp, Color.White.copy(alpha = 0.16f), Color.White) {
                         haptics.lightTap()
                         onSkipNext()
                     }

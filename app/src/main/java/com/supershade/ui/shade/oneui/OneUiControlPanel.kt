@@ -215,7 +215,9 @@ fun OneUiControlPanel(
     val ctx = LocalContext.current
     val haptics = LocalSuperHaptics.current ?: remember(ctx) { SuperHaptics(ctx) }
     val t = oneUiTokens()
-    val useVertical = verticalSliders && !compact && !isEditing
+    // Tall sliders are chosen in the editor (the chips under the buttons), not in settings.
+    var tallSliders by remember { mutableStateOf(verticalSliders) }
+    val useVertical = tallSliders && !compact && !isEditing
     // The user's layout: tiles made wide or compact, and sections switched off (edit mode).
     var wideSet by remember { mutableStateOf(PlusSettings.oneUiStringSet(ctx, "oneui_wide_tiles")) }
     var compactSet by remember { mutableStateOf(PlusSettings.oneUiStringSet(ctx, "oneui_compact_tiles")) }
@@ -438,15 +440,20 @@ fun OneUiControlPanel(
                     }
                 }
                 // Which parts of the panel are shown.
-                Row(
+                FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 2.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     SectionChip("Brightness", showBrightness) { toggleSection("brightness") }
                     SectionChip("Volume", showVolume) { toggleSection("volume") }
                     SectionChip("Media", showMedia) { toggleSection("media") }
+                    SectionChip("Tall sliders", tallSliders, offSuffix = " (off)") {
+                        tallSliders = !tallSliders
+                        PlusSettings.put(ctx, PlusSettings.ONEUI_VERTICAL_SLIDERS, tallSliders)
+                    }
                 }
                 AnimatedVisibility(
                     visible = showAdd,
@@ -1462,7 +1469,7 @@ private fun SizeBadge(modifier: Modifier, wide: Boolean, onClick: () -> Unit) {
 
 /** Edit mode: a part of the panel that can be shown or hidden. */
 @Composable
-private fun SectionChip(text: String, shown: Boolean, onClick: () -> Unit) {
+private fun SectionChip(text: String, shown: Boolean, offSuffix: String = " (hidden)", onClick: () -> Unit) {
     val t = oneUiTokens()
     Row(
         modifier = Modifier
@@ -1472,7 +1479,7 @@ private fun SectionChip(text: String, shown: Boolean, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = if (shown) text else "$text (hidden)",
+            text = if (shown) text else "$text$offSuffix",
             color = if (shown) t.iconOn else t.ink,
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,

@@ -273,6 +273,8 @@ class ShadeSettings(private val context: Context) {
     }
 
     val theme: Flow<ShadeTheme> = context.dataStore.data.map { prefs ->
+        // Cascade is One UI only; the other styles are switched off (see CascadeStyles).
+        if (!com.supershade.ui.theme.CascadeStyles.OTHER_STYLES_ENABLED) return@map ShadeTheme.OneUI
         when (prefs[THEME_KEY]) {
             "pixel" -> ShadeTheme.Pixel
             "material" -> ShadeTheme.PureMaterial

@@ -15,4 +15,14 @@ object ShadeDragLink {
      * up anywhere on the page closes the shade, handled by the shade itself instead of the list.
      */
     val feedScrollable = MutableStateFlow(true)
+
+    /**
+     * Finger-driven opening. null while the shade opens by itself; otherwise how far the finger has
+     * pulled it down, 0 (hidden above the screen) to 1 (fully open). The touch strip sets it, the
+     * shade panel follows it.
+     */
+    val openProgress = MutableStateFlow<Float?>(null)
+
+    /** Set by the touch strip when the finger lifts: true finishes the opening, false puts it back. */
+    val openRelease = MutableStateFlow<Boolean?>(null)
 }

@@ -1335,7 +1335,7 @@ fun SettingsScreen(
                                             .clip(CircleShape)
                                             .clickable {
                                                 haptics?.sliderTick()
-                                                val nextTheme = when (selectedTheme) {
+                                                val nextTheme = if (!com.supershade.ui.theme.CascadeStyles.OTHER_STYLES_ENABLED) ShadeTheme.OneUI else when (selectedTheme) {
                                                     is ShadeTheme.OneUI -> ShadeTheme.Pixel
                                                     is ShadeTheme.Pixel -> ShadeTheme.PureMaterial
                                                     is ShadeTheme.PureMaterial -> ShadeTheme.Nothing
@@ -2218,14 +2218,18 @@ fun SettingsScreen(
                         text = "Shade Style & OS Design",
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                     )
-                    val themes = listOf(
+                    val themes = if (com.supershade.ui.theme.CascadeStyles.OTHER_STYLES_ENABLED) listOf(
                         ShadeTheme.OneUI,
                         ShadeTheme.Pixel,
                         ShadeTheme.PureMaterial,
                         ShadeTheme.Nothing,
                         ShadeTheme.Cyberpunk,
-                    )
-                    val labels = listOf("One UI 8", "Pixel", "Material", "Nothing", "Cyberpunk")
+                    ) else listOf(ShadeTheme.OneUI)
+                    val labels = if (com.supershade.ui.theme.CascadeStyles.OTHER_STYLES_ENABLED) {
+                        listOf("One UI 8", "Pixel", "Material", "Nothing", "Cyberpunk")
+                    } else {
+                        listOf("One UI")
+                    }
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         themes.forEachIndexed { index, theme ->
                             SegmentedButton(

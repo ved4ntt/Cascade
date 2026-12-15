@@ -10,6 +10,14 @@ sealed class ShadeTheme {
     data object Cyberpunk : ShadeTheme()
 }
 
+/**
+ * Cascade is One UI only. The Pixel, Material, Nothing and Cyberpunk styles are still in the code but
+ * switched off here: set this to true to bring them (and their picker in settings) back.
+ */
+object CascadeStyles {
+    const val OTHER_STYLES_ENABLED = false
+}
+
 enum class DarkThemeMode {
     SYSTEM,
     DARK,

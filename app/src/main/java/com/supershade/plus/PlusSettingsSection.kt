@@ -88,16 +88,6 @@ fun PlusSettingsSection(shizukuConnected: Boolean) {
                 PlusSettings.put(context, PlusSettings.MINIMAL_SLIDERS, it)
             }
             HorizontalDivider(Modifier.padding(vertical = 10.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
-            var oneUiVertical by remember { mutableStateOf(PlusSettings.oneUiVerticalSliders(context)) }
-            SwitchRow(
-                "Vertical sliders (One UI 8.5)",
-                "Brightness and volume as tall sliders on the left of the quick panel, with the wide tiles on the right. Applies the next time the shade opens.",
-                oneUiVertical,
-            ) {
-                oneUiVertical = it
-                PlusSettings.put(context, PlusSettings.ONEUI_VERTICAL_SLIDERS, it)
-            }
-            HorizontalDivider(Modifier.padding(vertical = 10.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
             var oneUiTabs by remember { mutableStateOf(PlusSettings.oneUiCategoryTabs(context)) }
             SwitchRow(
                 "Category tabs in the notification panel (One UI 8.5)",

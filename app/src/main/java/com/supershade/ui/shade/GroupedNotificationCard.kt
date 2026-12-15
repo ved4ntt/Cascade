@@ -308,47 +308,48 @@ fun GroupedNotificationCard(
             val ghostBorder = when (shadeTheme) {
                 is ShadeTheme.Cyberpunk -> BorderStroke(1.dp, Color(0xFF00F0FF).copy(alpha = 0.20f))
                 is ShadeTheme.Nothing -> BorderStroke(1.dp, Color.White.copy(alpha = 0.10f))
-                is ShadeTheme.OneUI -> BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.20f))
+                is ShadeTheme.OneUI -> null
                 else -> null
             }
             val ghostLowestBg = when (shadeTheme) {
                 is ShadeTheme.Cyberpunk -> Color(0xFF060914)
                 is ShadeTheme.Nothing -> Color(0xFF090A0D)
-                is ShadeTheme.OneUI -> MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.70f)
+                is ShadeTheme.OneUI -> MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.38f)
                 else -> MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.8f)
             }
             val ghostLowBg = when (shadeTheme) {
                 is ShadeTheme.Cyberpunk -> Color(0xFF080D1C)
                 is ShadeTheme.Nothing -> Color(0xFF0C0E12)
-                is ShadeTheme.OneUI -> MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.85f)
+                is ShadeTheme.OneUI -> MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.62f)
                 else -> MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.9f)
             }
 
             val showGhostCards = !expanded && (shadeTheme !is ShadeTheme.Pixel && shadeTheme !is ShadeTheme.PureMaterial)
 
-            // Farthest ghost — narrowest, offsets most below the main card (One UI 8dp offset)
+            // Farthest ghost: a tall rounded sheet tucked behind the card, so only its curved lower edge
+            // shows (a short box with big corners reads as a stray pill).
             if (showGhostCards && group.notifications.size >= 3) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 8.dp)
+                        .padding(horizontal = 28.dp)
                         .align(Alignment.BottomCenter)
-                        .offset(y = 8.dp)
-                        .height(16.dp)
+                        .offset(y = 9.dp)
+                        .height(36.dp)
                         .clip(dynamicCardShape)
                         .background(ghostLowestBg)
                         .then(if (ghostBorder != null) Modifier.border(ghostBorder, dynamicCardShape) else Modifier),
                 )
             }
-            // Closer ghost — slightly less narrow, offset less (One UI 4dp offset)
+            // Closer ghost: wider and nearer the card.
             if (showGhostCards && group.notifications.size >= 2) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 4.dp)
+                        .padding(horizontal = 14.dp)
                         .align(Alignment.BottomCenter)
-                        .offset(y = 4.dp)
-                        .height(12.dp)
+                        .offset(y = 4.5.dp)
+                        .height(36.dp)
                         .clip(dynamicCardShape)
                         .background(ghostLowBg)
                         .then(if (ghostBorder != null) Modifier.border(ghostBorder, dynamicCardShape) else Modifier),
@@ -377,10 +378,10 @@ fun GroupedNotificationCard(
                 // One UI 8.5 cards are slim, like the single cards: 40dp icon, tight padding.
                 val slim = shadeTheme is ShadeTheme.OneUI && !compact
                 val hPadding = if (compact) 10.dp else if (slim) 12.dp else 14.dp
-                val vPadding = if (compact) 6.dp else if (slim) 8.dp else 12.dp
-                val iconBoxSize = if (compact) 30.dp else if (slim) 38.dp else 38.dp
-                val iconRadius = if (compact) 8.dp else if (slim) 14.dp else 12.dp
-                val iconImgSize = if (compact) 26.dp else if (slim) 34.dp else 34.dp
+                val vPadding = if (compact) 6.dp else if (slim) 6.dp else 12.dp
+                val iconBoxSize = if (compact) 30.dp else if (slim) 34.dp else 38.dp
+                val iconRadius = if (compact) 8.dp else if (slim) 12.dp else 12.dp
+                val iconImgSize = if (compact) 26.dp else if (slim) 30.dp else 34.dp
                 val columnSpacing = if (compact) 9.dp else if (slim) 10.dp else 12.dp
                 val iconShape = when (shadeTheme) {
                     is ShadeTheme.Cyberpunk -> ChamferedCornerShape(if (compact) 4.dp else 6.dp)

@@ -226,14 +226,38 @@ fun ShadeRoot(
 
     val coroutineScope = rememberCoroutineScope()
     val dragOffset = remember { Animatable(0f) }
+    // Finger-driven opening: 1 = fully open (the normal case); less while a finger is still pulling it down.
+    val openProgress = remember { Animatable(com.supershade.plus.ShadeDragLink.openProgress.value ?: 1f) }
     val horizontalPanOffset = remember { Animatable(0f) }
     val density = LocalDensity.current
     val screenHeightDp = LocalConfiguration.current.screenHeightDp.dp
     val screenHeightPx = with(density) { screenHeightDp.toPx() }.coerceAtLeast(1f)
     // The blur behind the shade follows the panel up (the window manager reads this), so it is gone when the panel is.
     LaunchedEffect(dragOffset, screenHeightPx) {
-        androidx.compose.runtime.snapshotFlow { (-dragOffset.value / screenHeightPx).coerceIn(0f, 1f) }
+        androidx.compose.runtime.snapshotFlow {
+            maxOf(-dragOffset.value / screenHeightPx, (1f - openProgress.value) * 0.45f).coerceIn(0f, 1f)
+        }
             .collect { com.supershade.plus.ShadeDragLink.fraction.value = it }
+    }
+    // The panel follows the finger that is pulling it down (see the touch strip), then settles or goes back.
+    LaunchedEffect(Unit) {
+        com.supershade.plus.ShadeDragLink.openProgress.collect { p ->
+            if (p != null) openProgress.snapTo(p)
+        }
+    }
+    LaunchedEffect(Unit) {
+        com.supershade.plus.ShadeDragLink.openRelease.collect { release ->
+            if (release == null) return@collect
+            com.supershade.plus.ShadeDragLink.openRelease.value = null
+            if (release) {
+                openProgress.animateTo(1f, spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMedium))
+                com.supershade.plus.ShadeDragLink.openProgress.value = null
+            } else {
+                openProgress.animateTo(0f, spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMedium))
+                com.supershade.plus.ShadeDragLink.openProgress.value = null
+                onDismiss()
+            }
+        }
     }
     val dismissThresholdPx = with(density) { 96.dp.toPx() }
     val velocityThresholdPxPerSec = with(density) { 850.dp.toPx() }
@@ -435,7 +459,7 @@ fun ShadeRoot(
                 // Plus: the scrim and the panel's scale follow the drag in the layer phase (these are
                 // read inside graphicsLayer blocks), so dragging the shade doesn't recompose the
                 // whole panel on every frame.
-                fun dragFraction() = (kotlin.math.abs(dragOffset.value) / screenHeightPx).coerceIn(0f, 1f)
+                fun dragFraction() = (kotlin.math.abs(dragOffset.value) / screenHeightPx + (1f - openProgress.value)).coerceIn(0f, 1f)
                 // One UI 9 cosine scrim attenuation curve: preserves visual focus before wallpaper reveal
                 fun liveScrimAlpha(): Float {
                     val cosineFactor = kotlin.math.cos((Math.PI / 2.0) * Math.pow(dragFraction().toDouble(), 1.35)).toFloat()
@@ -465,7 +489,12 @@ fun ShadeRoot(
                 AnimatedVisibility(
                     visible = state.isOpen,
                     // Plus: critically damped, so the panel settles without bouncing past the top edge.
-                    enter = slideInVertically(spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 380f)) { -it } + fadeIn(tween(220)),
+                    // A panel pulled down by a finger is already where the finger put it: no slide-in on top.
+                    enter = if (com.supershade.plus.ShadeDragLink.openProgress.value != null) {
+                        androidx.compose.animation.EnterTransition.None
+                    } else {
+                        slideInVertically(spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 380f)) { -it } + fadeIn(tween(220))
+                    },
                     exit  = slideOutVertically(spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 520f)) { -it } + fadeOut(tween(180)),
                 ) {
                     val glassBackdrop = when {
@@ -492,7 +521,7 @@ fun ShadeRoot(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .offset { IntOffset(0, dragOffset.value.roundToInt()) }
+                            .offset { IntOffset(0, (dragOffset.value + (openProgress.value - 1f) * screenHeightPx).roundToInt()) }
                             .graphicsLayer {
                                 val scale = panelScale()
                                 scaleX = scale
