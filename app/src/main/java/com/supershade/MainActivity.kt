@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
@@ -35,6 +36,7 @@ import com.supershade.service.ShadeService
 import com.supershade.service.SuperShadeTileService
 import com.supershade.settings.ShadeSettings
 import com.supershade.shizuku.ShizukuPlusConnector
+import com.supershade.ui.home.CascadeHome
 import com.supershade.ui.settings.SettingsScreen
 import com.supershade.ui.theme.BackdropTheme
 import com.supershade.ui.theme.ShadeTheme
@@ -150,10 +152,108 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                // Cascade opens on its own home screen; the full settings are one tap further in.
+                var showAllSettings by remember { mutableStateOf(false) }
+                BackHandler(enabled = showAllSettings) { showAllSettings = false }
+
+                val toggleShade: (Boolean) -> Unit = { enabled ->
+                    if (enabled) superHaptics.tileToggleOn() else superHaptics.tileToggleOff()
+                    toggleShadeService(enabled)
+                    scope.launch {
+                        settings.setActive(enabled)
+                        if (!enabled) {
+                            governor.enableExpansion()
+                        } else if (blockSystemShade) {
+                            governor.disableExpansion()
+                        }
+                        SuperShadeTileService.requestUpdate(this@MainActivity)
+                    }
+                }
+
                 Scaffold(
                     contentWindowInsets = WindowInsets.safeDrawing,
                 ) { padding ->
-                    SettingsScreen(
+                    if (!showAllSettings) CascadeHome(
+                        shadeActive = isActive,
+                        onToggleShade = toggleShade,
+                        notificationAccessGranted = notifAccessGranted,
+                        overlayGranted = overlayGranted,
+                        accessibilityGranted = accessibilityGranted,
+                        shizukuConnected = shizukuConnected,
+                        shizukuPermGranted = shizukuPermGranted || shizukuPermGrantedFlow,
+                        writeSettingsGranted = writeSettingsGranted,
+                        onGrantNotificationAccess = {
+                            superHaptics.lightTap()
+                            try {
+                                startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                            } catch (_: Exception) {}
+                        },
+                        onGrantOverlay = {
+                            superHaptics.lightTap()
+                            startActivity(
+                                Intent(
+                                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                    Uri.parse("package:$packageName"),
+                                )
+                            )
+                        },
+                        onGrantAccessibility = {
+                            superHaptics.lightTap()
+                            try {
+                                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                            } catch (_: Exception) {}
+                        },
+                        onShizuku = {
+                            superHaptics.lightTap()
+                            if (shizukuConnected) {
+                                connector.requestPermission()
+                            } else {
+                                try {
+                                    val launch = connector.getManagerLaunchIntent()
+                                    if (launch != null) startActivity(launch)
+                                } catch (_: Exception) {}
+                            }
+                        },
+                        onGrantWriteSettings = {
+                            superHaptics.lightTap()
+                            try {
+                                startActivity(
+                                    Intent(
+                                        Settings.ACTION_MANAGE_WRITE_SETTINGS,
+                                        Uri.parse("package:$packageName"),
+                                    )
+                                )
+                            } catch (_: Exception) {}
+                        },
+                        onGrantAll = {
+                            scope.launch {
+                                val result = com.supershade.plus.ShizukuGrants.grantAll(this@MainActivity, governor)
+                                notifAccessGranted = isNotificationAccessGranted()
+                                overlayGranted = Settings.canDrawOverlays(this@MainActivity)
+                                writeSettingsGranted = Settings.System.canWrite(this@MainActivity)
+                                accessibilityGranted = isAccessibilityServiceEnabled()
+                                android.widget.Toast.makeText(
+                                    this@MainActivity,
+                                    if (result.failed.isEmpty()) "All permissions granted"
+                                    else "Granted ${result.granted.size}, ${result.failed.size} could not be granted",
+                                    android.widget.Toast.LENGTH_LONG,
+                                ).show()
+                            }
+                        },
+                        onPreview = {
+                            superHaptics.sheetDetent()
+                            toggleShadeService(true)
+                            shadeViewModel.open()
+                            shadeWindowManager.show()
+                        },
+                        onOpenSettings = { showAllSettings = true },
+                        onWhatsNew = {
+                            superHaptics.lightTap()
+                            updateRepo.showWhatsNewManual()
+                        },
+                        appVersion = BuildConfig.VERSION_NAME,
+                        modifier = Modifier.padding(padding),
+                    ) else SettingsScreen(
                         shizukuConnected = shizukuConnected,
                         shizukuPermGranted = shizukuPermGranted || shizukuPermGrantedFlow,
                         notificationAccessGranted = notifAccessGranted,
@@ -207,19 +307,7 @@ class MainActivity : ComponentActivity() {
                         },
                         darkThemeMode = darkThemeMode,
                         appVersion = BuildConfig.VERSION_NAME,
-                        onToggleShade = { enabled ->
-                            if (enabled) superHaptics.tileToggleOn() else superHaptics.tileToggleOff()
-                            toggleShadeService(enabled)
-                            scope.launch {
-                                settings.setActive(enabled)
-                                if (!enabled) {
-                                    governor.enableExpansion()
-                                } else if (blockSystemShade) {
-                                    governor.disableExpansion()
-                                }
-                                SuperShadeTileService.requestUpdate(this@MainActivity)
-                            }
-                        },
+                        onToggleShade = toggleShade,
                         onBlockSystemShadeChange = { block ->
                             if (block) superHaptics.tileToggleOn() else superHaptics.tileToggleOff()
                             scope.launch {
