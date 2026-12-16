@@ -370,24 +370,9 @@ fun OneUi9Player(
         Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
             // Header: the app, the output ("This Phone"), and the fold.
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (appIcon != null) {
-                    Image(
-                        bitmap = appIcon.asImageBitmap(),
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp).clip(RoundedCornerShape(6.dp)),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                }
-                Text(
-                    appLabel,
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                    color = Color.White.copy(alpha = 0.85f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
+                // One UI 9: where it plays ("This phone") at the left, the fold at the right.
                 AudioOutputChip(packageName = media.packageName, theme = LocalShadeTheme.current)
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.weight(1f))
                 val turn by animateFloatAsState(
                     targetValue = if (collapsed) 180f else 0f,
                     animationSpec = spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow),
@@ -413,32 +398,32 @@ fun OneUi9Player(
             }
             Spacer(Modifier.height(6.dp))
 
-            // Song: name, artist and album over the art.
+            // Song (One UI 9): the app's icon beside the name, centred, over the art; no separate thumbnail.
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (art != null) {
-                    Image(
-                        bitmap = art.asImageBitmap(),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(if (collapsed) 46.dp else 68.dp)
-                            .clip(RoundedCornerShape(if (collapsed) 16.dp else 24.dp))
-                            .clickable(onClickLabel = "Open the player") { openPlayer() },
-                    )
-                    Spacer(Modifier.width(14.dp))
-                }
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .clickable(onClickLabel = "Open the player") { openPlayer() },
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(
-                        media.title,
-                        style = MaterialTheme.typography.titleMedium.copy(fontSize = if (collapsed) 15.sp else 17.sp, fontWeight = FontWeight.Bold),
-                        color = Color.White,
-                        maxLines = if (collapsed) 1 else 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (appIcon != null) {
+                            Image(
+                                bitmap = appIcon.asImageBitmap(),
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp).clip(CircleShape),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                        }
+                        Text(
+                            media.title,
+                            style = MaterialTheme.typography.titleMedium.copy(fontSize = if (collapsed) 15.sp else 17.sp, fontWeight = FontWeight.Bold),
+                            color = Color.White,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                    }
                     Text(
                         media.artist,
                         style = MaterialTheme.typography.bodyMedium,
@@ -446,15 +431,6 @@ fun OneUi9Player(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    if (!collapsed && media.album.isNotBlank()) {
-                        Text(
-                            media.album,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.62f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
                 }
                 if (collapsed) {
                     Spacer(Modifier.width(10.dp))

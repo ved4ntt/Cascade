@@ -397,12 +397,12 @@ fun NotificationCard(
                 ),
         ) {
             val oneUiBig = shadeTheme is ShadeTheme.OneUI && !compact
-            // One UI 8.5 cards are slim: a 40dp icon, tight padding, 13-14sp text.
+            // One UI 8.5/9 cards: a ~41dp icon, a ~70dp row (measured against Samsung's own panel).
             val hPadding = if (compact) 10.dp else if (oneUiBig) 12.dp else 14.dp
-            val vPadding = if (compact) 6.dp else if (oneUiBig) 6.dp else 12.dp
-            val iconBoxSize = if (compact) 30.dp else if (oneUiBig) 34.dp else 38.dp
-            val iconRadius = if (compact) 8.dp else if (oneUiBig) 12.dp else 12.dp
-            val iconImgSize = if (compact) 26.dp else if (oneUiBig) 30.dp else 34.dp
+            val vPadding = if (compact) 6.dp else if (oneUiBig) 8.dp else 12.dp
+            val iconBoxSize = if (compact) 30.dp else if (oneUiBig) 40.dp else 38.dp
+            val iconRadius = if (compact) 8.dp else if (oneUiBig) 14.dp else 12.dp
+            val iconImgSize = if (compact) 26.dp else if (oneUiBig) 36.dp else 34.dp
             val columnSpacing = if (compact) 9.dp else if (oneUiBig) 10.dp else 12.dp
 
             val iconShape = when (shadeTheme) {
@@ -1502,14 +1502,16 @@ private fun ThemedNotificationProgressBar(
     }
 }
 
-private fun relativeTime(postTime: Long): String {
+/** One UI shows the clock time of a notification ("11:11 am"); only the first minute reads "now". */
+internal fun relativeTime(postTime: Long): String {
     val delta = System.currentTimeMillis() - postTime
     return when {
-        delta < 60_000L    -> "now"
-        delta < 3_600_000L -> "${delta / 60_000}m ago"
+        delta < 60_000L -> "now"
         delta < 86_400_000L -> java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault())
             .format(java.util.Date(postTime))
+            .replace(" AM", " am").replace(" PM", " pm")
         else -> java.text.SimpleDateFormat("EEE h:mm a", java.util.Locale.getDefault())
             .format(java.util.Date(postTime))
+            .replace(" AM", " am").replace(" PM", " pm")
     }
 }

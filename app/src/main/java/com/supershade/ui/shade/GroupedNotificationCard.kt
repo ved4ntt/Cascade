@@ -376,13 +376,13 @@ fun GroupedNotificationCard(
                         onLongClick = { showSettingsMenu = true },
                     ),
             ) {
-                // One UI 8.5 cards are slim, like the single cards: 40dp icon, tight padding.
+                // One UI 8.5/9 cards: a ~41dp icon and a ~70dp row, like the single cards.
                 val slim = shadeTheme is ShadeTheme.OneUI && !compact
                 val hPadding = if (compact) 10.dp else if (slim) 12.dp else 14.dp
-                val vPadding = if (compact) 6.dp else if (slim) 6.dp else 12.dp
-                val iconBoxSize = if (compact) 30.dp else if (slim) 34.dp else 38.dp
-                val iconRadius = if (compact) 8.dp else if (slim) 12.dp else 12.dp
-                val iconImgSize = if (compact) 26.dp else if (slim) 30.dp else 34.dp
+                val vPadding = if (compact) 6.dp else if (slim) 8.dp else 12.dp
+                val iconBoxSize = if (compact) 30.dp else if (slim) 40.dp else 38.dp
+                val iconRadius = if (compact) 8.dp else if (slim) 14.dp else 12.dp
+                val iconImgSize = if (compact) 26.dp else if (slim) 36.dp else 34.dp
                 val columnSpacing = if (compact) 9.dp else if (slim) 10.dp else 12.dp
                 val iconShape = when (shadeTheme) {
                     is ShadeTheme.Cyberpunk -> ChamferedCornerShape(if (compact) 4.dp else 6.dp)
@@ -440,6 +440,49 @@ fun GroupedNotificationCard(
                             }
                         }
 
+                        if (shadeTheme is ShadeTheme.OneUI && !compact && !expanded) {
+                            // One UI 8.5/9: a stack reads like a single card. Sender and time on one line, the
+                            // words under it, and the number of notifications at the right.
+                            val top = group.preview
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Text(
+                                        text = top.title.ifBlank { appName },
+                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false),
+                                    )
+                                    Text(
+                                        text = relativeTime(top.postTime),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                                        maxLines = 1,
+                                    )
+                                }
+                                if (top.text.isNotBlank()) {
+                                    Text(
+                                        text = top.text,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                            Text(
+                                text = "${group.notifications.size}",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier
+                                    .align(Alignment.CenterVertically)
+                                    .padding(horizontal = 6.dp),
+                            )
+                        } else
                         // App Name + Collapsed preview column
                         Column(modifier = Modifier.weight(1f)) {
                             Row(
