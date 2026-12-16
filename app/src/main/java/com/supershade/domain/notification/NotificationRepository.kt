@@ -54,6 +54,9 @@ class NotificationRepository(
 
         private val MEDIA_ONLY_PACKAGES = VOICE_RECORDER_PACKAGES
 
+        /** The same words posted twice under different keys within this long count as one notification. */
+        private const val DUPLICATE_WINDOW_MS = 3_000L
+
         /**
          * Returns true if [sbn] is an ongoing notification from a known media/recording app.
          */
@@ -68,6 +71,9 @@ class NotificationRepository(
     private var currentClassificationMode: ClassificationMode = ClassificationMode.ONE_UI
     private var currentAppOverrides: Map<String, ShadeCategory> = emptyMap()
     private val activeSbns = java.util.concurrent.ConcurrentHashMap<String, StatusBarNotification>()
+
+    /** Keys held back because an identical notification is already shown (held-back key to the one shown). */
+    private val hiddenTwins = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     private val _notifications = MutableStateFlow<List<ShadeNotification>>(emptyList())
     val notifications: StateFlow<List<ShadeNotification>> = _notifications.asStateFlow()
@@ -132,6 +138,15 @@ class NotificationRepository(
             compareByDescending<ShadeNotification> { it.key in pinned }
                 .thenByDescending { sortTimes[it.key] ?: it.postTime }
         )
+    }
+
+    /**
+     * A group's summary ("4 new messages") only repeats what its notifications already say, so it is
+     * left out whenever any of them is in the list.
+     */
+    private fun dropShadowedSummaries(list: List<ShadeNotification>): List<ShadeNotification> {
+        val withChildren = list.filter { !it.isGroupSummary }.map { it.packageName to it.groupKey }.toSet()
+        return list.filter { !(it.isGroupSummary && (it.packageName to it.groupKey) in withChildren) }
     }
 
     /** Whether [other] would look the same in the shade: nothing there to redraw. */
@@ -265,6 +280,14 @@ class NotificationRepository(
             return
         }
 
+        // A media notification belongs to the media card; it isn't listed a second time.
+        if (sbn.packageName != BuildConfig.APPLICATION_ID &&
+            sbn.notification?.extras?.containsKey(android.app.Notification.EXTRA_MEDIA_SESSION) == true
+        ) {
+            _notifications.update { current -> current.filter { it.key != sbn.key } }
+            return
+        }
+
         val category = categoryEngine.categorize(sbn, currentClassificationMode, currentAppOverrides, adaptiveLoop)
         val shade = sbn.toShadeNotification(category)
 
@@ -274,6 +297,19 @@ class NotificationRepository(
         // Capture whether this key is genuinely new BEFORE updating the list.
         val existing = _notifications.value.firstOrNull { it.key == shade.key }
         val isNew = existing == null
+
+        // The same words posted again a moment later under another key (an app posting twice) are shown once.
+        if (isNew && !shade.isOngoing && !shade.isGroupSummary) {
+            val twin = _notifications.value.firstOrNull {
+                it.key != shade.key && it.packageName == shade.packageName && !it.isOngoing &&
+                    it.title == shade.title && it.text == shade.text &&
+                    kotlin.math.abs(it.postTime - shade.postTime) < DUPLICATE_WINDOW_MS
+            }
+            if (twin != null) {
+                hiddenTwins[shade.key] = twin.key
+                return
+            }
+        }
 
         // Plus: a notification already in the list is updated where it stands. It moves to the top
         // only when it is new, or (not being an ongoing one, or a progress bar) says something new.
@@ -299,7 +335,8 @@ class NotificationRepository(
                 }) {
                 without
             } else {
-                sortNotifications(listOf(shade) + without)
+                // A summary that came first goes once its first notification is here.
+                dropShadowedSummaries(sortNotifications(listOf(shade) + without))
             }
         }
 
@@ -312,6 +349,7 @@ class NotificationRepository(
 
     fun onNotificationRemoved(key: String) {
         activeSbns.remove(key)
+        hiddenTwins.remove(key)
         sortTimes.remove(key)
         if (_voiceRecorderNotification.value?.key == key) {
             _voiceRecorderNotification.value = null
@@ -357,6 +395,11 @@ class NotificationRepository(
                 target.channelId,
                 if (isFast) NotificationInteractionType.FAST_DISMISS else NotificationInteractionType.DISMISS,
             )
+        }
+        // Its held-back twins go with it, so one swipe clears what looked like one notification.
+        hiddenTwins.entries.filter { it.value == key }.forEach { twin ->
+            canceller?.invoke(twin.key)
+            hiddenTwins.remove(twin.key)
         }
         canceller?.invoke(key)
         onNotificationRemoved(key)

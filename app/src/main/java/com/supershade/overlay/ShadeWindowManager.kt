@@ -207,8 +207,8 @@ class ShadeWindowManager(
         hideJob = null
 
         if (overlayView != null) {
-            // Shown again while it was still closing: the blur comes back with it.
-            rampBlur(blurTarget, 220L)
+            // Shown again while it was still closing: the blur comes back with it (a finger pull sets it as it goes).
+            if (com.supershade.plus.ShadeDragLink.openProgress.value == null) rampBlur(blurTarget, 220L)
             attachStatusBarBlocker()
             if (!viewModel.state.value.isOpen) {
                 viewModel.open(expandQs = expandQs)
@@ -266,7 +266,7 @@ class ShadeWindowManager(
         } catch (e: Exception) {
             android.util.Log.e("ShadeWindowManager", "Failed to add overlay window", e)
         }
-        rampBlur(blurTarget, 280L)
+        if (com.supershade.plus.ShadeDragLink.openProgress.value == null) rampBlur(blurTarget, 280L)
         attachStatusBarBlocker()
         // Dispatch window insets to the ComposeView so statusBarsPadding() and
         // similar modifiers resolve to the correct values in an overlay window.

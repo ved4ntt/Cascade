@@ -1,4 +1,4 @@
-name: SuperShade Plus release
+name: Cascade release
 
 # Every push to main builds the optimised (R8) APK and publishes it as the latest release, which
 # the app's updater offers. All builds share one signing key, so each installs over the last: made
@@ -79,7 +79,7 @@ jobs:
           RUN: ${{ github.run_number }}
         run: |
           tag="v${BASE_VERSION}-plus.${RUN}"
-          apk="supershade-plus-${tag}.apk"
+          apk="cascade-${tag}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$apk"
           sha256sum "$apk" > "$apk.sha256"
           previous=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '.[].tagName' \
@@ -92,9 +92,9 @@ jobs:
             changes=$(git log --no-merges --format='- %s' "$since..$GITHUB_SHA" | awk 'NR <= 15')
           fi
           [ -n "${changes:-}" ] || changes=$(git log -1 --format='- %s')
-          printf '## Changed\n%s\n\nSigned with the repository'"'"'s shared key, so it installs over the previous SuperShade Plus build.\n' "$changes" > notes.md
+          printf '## Changed\n%s\n\nSigned with the repository'"'"'s shared key, so it installs over the previous Cascade build.\n' "$changes" > notes.md
           gh release create "$tag" "$apk" "$apk.sha256" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "SuperShade Plus ${BASE_VERSION} (build ${RUN})" --notes-file notes.md --latest
+            --title "Cascade ${BASE_VERSION} (build ${RUN})" --notes-file notes.md --latest
           # Keep the five newest builds.
           gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '.[].tagName' \
             | grep -E -- '-plus\.[0-9]+$' | sort -V | head -n -5 \

@@ -122,6 +122,7 @@ fun GroupedNotificationCard(
     val shapes = LocalShadeShapeScheme.current
     val shadeTheme = LocalShadeTheme.current
     var expanded by remember { mutableStateOf(false) }
+    var showAllInGroup by remember { mutableStateOf(false) }
     var showSettingsMenu by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val haptics = LocalSuperHaptics.current ?: remember(context) { com.supershade.haptics.SuperHaptics(context) }
@@ -481,18 +482,19 @@ fun GroupedNotificationCard(
                                         is ShadeTheme.Cyberpunk -> Color(0xFF00F0FF).copy(alpha = 0.20f)
                                         is ShadeTheme.Nothing -> Color(0xFFD71920)
                                         is ShadeTheme.Pixel -> MaterialTheme.colorScheme.secondaryContainer
-                                        is ShadeTheme.OneUI -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f)
+                                        is ShadeTheme.OneUI -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
                                         else -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
                                     }
                                     val countBadgeTextColor = when (shadeTheme) {
                                         is ShadeTheme.Cyberpunk -> Color(0xFF00F0FF)
                                         is ShadeTheme.Nothing -> Color.White
                                         is ShadeTheme.Pixel -> MaterialTheme.colorScheme.onSecondaryContainer
-                                        is ShadeTheme.OneUI -> MaterialTheme.colorScheme.onPrimaryContainer
+                                        is ShadeTheme.OneUI -> MaterialTheme.colorScheme.onSurfaceVariant
                                         else -> MaterialTheme.colorScheme.primary
                                     }
                                     val badgeText = when (shadeTheme) {
-                                        is ShadeTheme.OneUI -> if (compact) "${group.notifications.size}" else "${group.notifications.size} new"
+                                        // One UI: just the number, to the right of the stack.
+                                        is ShadeTheme.OneUI -> "${group.notifications.size}"
                                         is ShadeTheme.Cyberpunk -> "[${group.notifications.size}]"
                                         else -> "${group.notifications.size}"
                                     }
@@ -638,7 +640,7 @@ fun GroupedNotificationCard(
                                             overflow = TextOverflow.Ellipsis,
                                         )
                                     }
-                                    if (group.notifications.size > 1) {
+                                    if (group.notifications.size > 1 && shadeTheme !is ShadeTheme.OneUI) {
                                         Spacer(Modifier.height(4.dp))
                                         val moreText = when (shadeTheme) {
                                             is ShadeTheme.Cyberpunk -> "[+${group.notifications.size - 1} PACKETS PENDING]"
@@ -760,7 +762,10 @@ fun GroupedNotificationCard(
                                 .groupBy { it.channelId ?: "" }
                                 .entries.toList()
                         }
-                        val multiChannel = byChannel.size > 1
+                        val multiChannel = byChannel.size > 1 && shadeTheme !is ShadeTheme.OneUI
+                        // One UI: a long group shows its newest few, with a button for the rest.
+                        val visibleLimit = if (shadeTheme is ShadeTheme.OneUI && !showAllInGroup) 6 else Int.MAX_VALUE
+                        var shownCount = 0
 
                         byChannel.forEachIndexed { channelIdx, (channelId, channelNotifs) ->
                             // ── Channel sub-header (only shown when > 1 channel present) ──────
@@ -848,6 +853,8 @@ fun GroupedNotificationCard(
                             }
 
                             channelNotifs.forEachIndexed { index, notification ->
+                                if (shownCount >= visibleLimit) return@forEachIndexed
+                                shownCount++
                                 NotificationCard(
                                     notification = notification,
                                     onDismiss = { onDismiss(notification.key) },
@@ -861,7 +868,7 @@ fun GroupedNotificationCard(
                                     modifier = Modifier.padding(horizontal = 4.dp, vertical = if (compact) 2.dp else 4.dp),
                                 )
                                 val isLast = channelIdx == byChannel.lastIndex && index == channelNotifs.lastIndex
-                                if (!isLast) {
+                                if (!isLast && shadeTheme !is ShadeTheme.OneUI) {
                                     HorizontalDivider(
                                         modifier = Modifier.padding(horizontal = 14.dp),
                                         thickness = if (shadeTheme is ShadeTheme.Pixel) 0.8.dp else 0.5.dp,
@@ -872,6 +879,24 @@ fun GroupedNotificationCard(
                                         },
                                     )
                                 }
+                            }
+                        }
+                        if (shadeTheme is ShadeTheme.OneUI && group.notifications.size > 6) {
+                            Surface(
+                                onClick = {
+                                    haptics.lightTap()
+                                    showAllInGroup = !showAllInGroup
+                                },
+                                shape = RoundedCornerShape(50),
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                            ) {
+                                Text(
+                                    text = if (showAllInGroup) "Show less" else "Show ${group.notifications.size - 6} more",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                                )
                             }
                         }
                         Spacer(Modifier.height(4.dp))

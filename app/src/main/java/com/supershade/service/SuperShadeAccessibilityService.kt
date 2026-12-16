@@ -179,15 +179,16 @@ class SuperShadeAccessibilityService : AccessibilityService() {
         var startY = 0f
         var triggered = false
         var isBrightnessScrubbing = false
+        var fingerOpen = false
         var lastBrightnessStep = -1
         var velocityTracker: VelocityTracker? = null
         val density = resources.displayMetrics.density
-        // Responsive pull threshold: a deliberate pull (36dp), so a brush or a tiny push doesn't open it
-        val dragThreshold = (36f * density).coerceAtLeast(40f)
+        // The panel follows the finger from the first few millimetres: a small push shows a small piece of it,
+        // and letting go puts it back (see ShadeDragLink.openProgress).
 
         val view = View(this).apply {
             setOnTouchListener { v, event ->
-                if (shadeViewModel.state.value.isOpen) return@setOnTouchListener false
+                if (shadeViewModel.state.value.isOpen && !fingerOpen) return@setOnTouchListener false
                 when (event.actionMasked) {
                     MotionEvent.ACTION_DOWN -> {
                         startX = event.rawX
@@ -234,12 +235,11 @@ class SuperShadeAccessibilityService : AccessibilityService() {
                             return@setOnTouchListener true
                         }
 
-                        val isFlingDown = !isBrightnessScrubbing && yVelocity > (1000f * density) && deltaY > (20f * density) && deltaY > deltaX * 0.8f
-                        val isStandardPull = !isBrightnessScrubbing && deltaY > dragThreshold && deltaY > deltaX * 0.8f
+                        val isPulling = !isBrightnessScrubbing && deltaY > (10f * density) && deltaY > deltaX * 0.8f
 
-                        // Fluid pull trigger: downward fling or standard downward gesture (> 46 degrees)
-                        if (!triggered && (isFlingDown || isStandardPull)) {
+                        if (!triggered && isPulling) {
                             triggered = true
+                            fingerOpen = true
                             v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
                             val screenWidth = resources.displayMetrics.widthPixels.coerceAtLeast(1)
                             val ratio = startX / screenWidth.toFloat()
@@ -263,11 +263,30 @@ class SuperShadeAccessibilityService : AccessibilityService() {
                                 mode == com.supershade.settings.SplitGestureMode.SEPARATE_70_30 -> ratio > 0.70f
                                 else -> false
                             }
+                            com.supershade.plus.ShadeDragLink.openRelease.value = null
+                            com.supershade.plus.ShadeDragLink.openProgress.value = 0f
                             openSuperShade(expandQs)
+                        }
+                        if (fingerOpen) {
+                            // The panel travels the top ~45% of the screen with the finger.
+                            val travel = (resources.displayMetrics.heightPixels * 0.45f).coerceAtLeast(1f)
+                            com.supershade.plus.ShadeDragLink.openProgress.value = (deltaY / travel).coerceIn(0f, 1f)
                         }
                         true
                     }
                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        if (fingerOpen) {
+                            fingerOpen = false
+                            velocityTracker?.addMovement(event)
+                            velocityTracker?.computeCurrentVelocity(1000)
+                            val vy = velocityTracker?.yVelocity ?: 0f
+                            val progress = com.supershade.plus.ShadeDragLink.openProgress.value ?: 0f
+                            // Opens when pulled a good way or flung down; goes back when let go early or pulled back up.
+                            val commit = event.actionMasked == MotionEvent.ACTION_UP &&
+                                vy > -(600f * density) && (progress > 0.30f || vy > (900f * density))
+                            com.supershade.plus.ShadeDragLink.openRelease.value = commit
+                        }
+                        if (!shadeViewModel.state.value.isOpen) com.supershade.plus.ShadeDragLink.openProgress.value = null
                         triggered = false
                         isBrightnessScrubbing = false
                         lastBrightnessStep = -1
