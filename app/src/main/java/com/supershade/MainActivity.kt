@@ -8,6 +8,13 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.activity.compose.setContent
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
@@ -37,6 +44,8 @@ import com.supershade.service.SuperShadeTileService
 import com.supershade.settings.ShadeSettings
 import com.supershade.shizuku.ShizukuPlusConnector
 import com.supershade.ui.home.CascadeHome
+import com.supershade.ui.home.SettingsPageFrame
+import com.supershade.ui.settings.SettingsPage
 import com.supershade.ui.settings.SettingsScreen
 import com.supershade.ui.theme.BackdropTheme
 import com.supershade.ui.theme.ShadeTheme
@@ -153,8 +162,8 @@ class MainActivity : ComponentActivity() {
                 }
 
                 // Cascade opens on its own home screen; the full settings are one tap further in.
-                var showAllSettings by remember { mutableStateOf(false) }
-                BackHandler(enabled = showAllSettings) { showAllSettings = false }
+                var settingsPage by remember { mutableStateOf<SettingsPage?>(null) }
+                BackHandler(enabled = settingsPage != null) { settingsPage = null }
 
                 val toggleShade: (Boolean) -> Unit = { enabled ->
                     if (enabled) superHaptics.tileToggleOn() else superHaptics.tileToggleOff()
@@ -173,7 +182,20 @@ class MainActivity : ComponentActivity() {
                 Scaffold(
                     contentWindowInsets = WindowInsets.safeDrawing,
                 ) { padding ->
-                    if (!showAllSettings) CascadeHome(
+                    AnimatedContent(
+                        targetState = settingsPage,
+                        transitionSpec = {
+                            if (targetState != null) {
+                                (slideInHorizontally(tween(320)) { it / 5 } + fadeIn(tween(320))) togetherWith
+                                    (slideOutHorizontally(tween(320)) { -it / 8 } + fadeOut(tween(200)))
+                            } else {
+                                (slideInHorizontally(tween(320)) { -it / 8 } + fadeIn(tween(320))) togetherWith
+                                    (slideOutHorizontally(tween(320)) { it / 5 } + fadeOut(tween(200)))
+                            }
+                        },
+                        label = "cascadePage",
+                    ) { page ->
+                    if (page == null) CascadeHome(
                         shadeActive = isActive,
                         onToggleShade = toggleShade,
                         notificationAccessGranted = notifAccessGranted,
@@ -246,14 +268,30 @@ class MainActivity : ComponentActivity() {
                             shadeViewModel.open()
                             shadeWindowManager.show()
                         },
-                        onOpenSettings = { showAllSettings = true },
+                        onOpenPage = { settingsPage = it },
+                        onOpenAppInfo = {
+                            superHaptics.lightTap()
+                            try {
+                                startActivity(
+                                    Intent(
+                                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                        Uri.parse("package:$packageName"),
+                                    )
+                                )
+                            } catch (_: Exception) {}
+                        },
                         onWhatsNew = {
                             superHaptics.lightTap()
                             updateRepo.showWhatsNewManual()
                         },
                         appVersion = BuildConfig.VERSION_NAME,
                         modifier = Modifier.padding(padding),
-                    ) else SettingsScreen(
+                    ) else SettingsPageFrame(
+                        page = page,
+                        onBack = { settingsPage = null },
+                        modifier = Modifier.padding(padding),
+                    ) {
+                    SettingsScreen(
                         shizukuConnected = shizukuConnected,
                         shizukuPermGranted = shizukuPermGranted || shizukuPermGrantedFlow,
                         notificationAccessGranted = notifAccessGranted,
@@ -468,8 +506,10 @@ class MainActivity : ComponentActivity() {
                             superHaptics.sliderTick()
                             scope.launch { settings.setDeviceControlMode(mode) }
                         },
-                        modifier = Modifier.padding(padding),
+                        page = page,
                     )
+                    }
+                    }
                 }
 
                 // Update available dialog

@@ -8,7 +8,7 @@ import android.content.pm.PermissionInfo
 import com.supershade.shizuku.StatusBarGovernor
 
 /**
- * Grants SuperShade every permission it can use, through Shizuku, in one go: its runtime
+ * Grants Cascade every permission it can use, through Shizuku, in one go: its runtime
  * permissions, drawing over other apps, changing system and secure settings, notification access,
  * its accessibility service, Do Not Disturb access, installing its updates, and no battery limits.
  */
@@ -35,6 +35,11 @@ object ShizukuGrants {
         }
         // Development-level permissions shell may grant.
         step("Secure settings", "pm", "grant", pkg, "android.permission.WRITE_SECURE_SETTINGS")
+        // Android 13+ greys out notification access and accessibility for an app installed from a file until
+        // "Allow restricted settings" is given in App info. Shizuku can give it, so enabling them then just works.
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            step("Restricted settings", "appops", "set", pkg, "ACCESS_RESTRICTED_SETTINGS", "allow")
+        }
         // App-op permissions.
         step("Draw over other apps", "appops", "set", pkg, "SYSTEM_ALERT_WINDOW", "allow")
         step("Modify system settings", "appops", "set", pkg, "WRITE_SETTINGS", "allow")

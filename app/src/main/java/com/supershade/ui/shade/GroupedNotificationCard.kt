@@ -6,6 +6,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -69,6 +70,11 @@ import com.supershade.haptics.LocalSuperHaptics
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -327,33 +333,31 @@ fun GroupedNotificationCard(
 
             val showGhostCards = !expanded && (shadeTheme !is ShadeTheme.Pixel && shadeTheme !is ShadeTheme.PureMaterial)
 
-            // Farthest ghost: a tall rounded sheet tucked behind the card, so only its curved lower edge
-            // shows (a short box with big corners reads as a stray pill).
-            if (showGhostCards && group.notifications.size >= 3) {
+            // Stack layers: thin sheets peeking out under the card, one for two notifications and two for more
+            // (as One UI draws a stack). Each is drawn only BELOW the card's bottom edge, so nothing of it can show
+            // through the glass, and they fade in and out as the stack opens and closes.
+            val ghostAlpha by animateFloatAsState(if (showGhostCards) 1f else 0f, tween(220), label = "stackGhostAlpha")
+            if (ghostAlpha > 0.01f && group.notifications.size >= 2) {
+                val layers = if (group.notifications.size >= 3) 2 else 1
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 28.dp)
-                        .align(Alignment.BottomCenter)
-                        .offset(y = 9.dp)
-                        .height(36.dp)
-                        .clip(dynamicCardShape)
-                        .background(ghostLowestBg)
-                        .then(if (ghostBorder != null) Modifier.border(ghostBorder, dynamicCardShape) else Modifier),
-                )
-            }
-            // Closer ghost: wider and nearer the card.
-            if (showGhostCards && group.notifications.size >= 2) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp)
-                        .align(Alignment.BottomCenter)
-                        .offset(y = 4.5.dp)
-                        .height(36.dp)
-                        .clip(dynamicCardShape)
-                        .background(ghostLowBg)
-                        .then(if (ghostBorder != null) Modifier.border(ghostBorder, dynamicCardShape) else Modifier),
+                        .matchParentSize()
+                        .drawBehind {
+                            val corner = 26.dp.toPx()
+                            for (layer in layers downTo 1) {
+                                val inset = (layer * 12).dp.toPx()
+                                val peek = (layer * 5).dp.toPx()
+                                val base = if (layer == 1) ghostLowBg else ghostLowestBg
+                                clipRect(left = 0f, top = size.height, right = size.width, bottom = size.height + peek) {
+                                    drawRoundRect(
+                                        color = base.copy(alpha = base.alpha * ghostAlpha),
+                                        topLeft = Offset(inset, size.height - corner * 2f),
+                                        size = Size(size.width - inset * 2f, corner * 2f + peek),
+                                        cornerRadius = CornerRadius(corner, corner),
+                                    )
+                                }
+                            }
+                        },
                 )
             }
 

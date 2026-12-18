@@ -221,6 +221,7 @@ fun SettingsScreen(
     onCardBorderWidthChange: (CardBorderWidth) -> Unit = {},
     deviceControlMode: DeviceControlMode = DeviceControlMode.SHOW_WHEN_EXPANDED,
     onDeviceControlModeChange: (DeviceControlMode) -> Unit = {},
+    page: SettingsPage = SettingsPage.ALL,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -251,6 +252,7 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
 
+        if (page == SettingsPage.ALL) {
         // =======================================================================
         // 1. HERO HEADER CARD
         // =======================================================================
@@ -447,6 +449,8 @@ fun SettingsScreen(
             )
         }
 
+        }
+        if (page.shows(SettingsPage.SYSTEM)) {
         // =======================================================================
         // 3. SYSTEM INTEGRATION & PERMISSIONS HUB
         // =======================================================================
@@ -599,6 +603,8 @@ fun SettingsScreen(
             }
         }
 
+        }
+        if (page.shows(SettingsPage.GESTURES)) {
         // =======================================================================
         // 4. GESTURES & CONTROLS
         // =======================================================================
@@ -1183,6 +1189,8 @@ fun SettingsScreen(
         // Plus: the swipe zone and the strict block.
         com.supershade.plus.PlusSettingsSection(shizukuConnected = shizukuOk)
 
+        }
+        if (page.shows(SettingsPage.APPEARANCE)) {
         // =======================================================================
         // 5. APPEARANCE & THEMING
         // =======================================================================
@@ -2515,6 +2523,8 @@ fun SettingsScreen(
             }
         }
 
+        }
+        if (page.shows(SettingsPage.TILES)) {
         // =======================================================================
         // 6. QUICK TILES & GRID CUSTOMIZATION
         // =======================================================================
@@ -2815,6 +2825,8 @@ fun SettingsScreen(
                 }
             }
         }
+        }
+        if (page.shows(SettingsPage.NOTIFICATIONS)) {
         // =======================================================================
         // 6. NOTIFICATIONS
         // =======================================================================
@@ -3341,6 +3353,8 @@ fun SettingsScreen(
             }
         }
 
+        }
+        if (page.shows(SettingsPage.ABOUT)) {
         // =======================================================================
         // 7. ABOUT & UPDATES
         // =======================================================================
@@ -3535,6 +3549,7 @@ fun SettingsScreen(
         }
 
         Spacer(Modifier.height(16.dp))
+        }
     }
 }
 }
