@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.DisposableEffect
@@ -190,6 +191,8 @@ fun OneUiNotificationPanel(
     val blocks = remember(notifications, pinnedKeys, hasMedia) { buildBlocks(notifications, pinnedKeys, hasMedia) }
     val canClear = remember(notifications, pinnedKeys) { notifications.any { it.isClearable && it.key !in pinnedKeys } }
     val gap = if (compact) 6.dp else 8.dp
+    // Blocks already shown in this panel: each one fades up only the first time it appears.
+    val seen = remember { mutableSetOf<String>() }
 
     if (lazy) {
         val listState = rememberLazyListState()
@@ -214,8 +217,13 @@ fun OneUiNotificationPanel(
                         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 14.dp),
                         verticalArrangement = Arrangement.spacedBy(gap),
                     ) {
-                        items(blocks, key = { it.key }) { block ->
-                            RenderBlock(block, actions, pinnedKeys, compact, mediaContent, Modifier.animateItem())
+                        itemsIndexed(blocks, key = { _, block -> block.key }) { index, block ->
+                            // Each card fades up once, in order, as the panel opens (not again when scrolled back into view).
+                            val firstTime = remember(block.key) { seen.add(block.key) }
+                            RenderBlock(
+                                block, actions, pinnedKeys, compact, mediaContent,
+                                Modifier.animateItem().oneUiEntrance(index, enabled = firstTime),
+                            )
                         }
                     }
                 }
@@ -235,9 +243,10 @@ fun OneUiNotificationPanel(
             if (blocks.isEmpty()) {
                 EmptyState(actions, Modifier.fillMaxWidth().padding(vertical = 36.dp))
             } else {
-                blocks.forEach { block ->
+                blocks.forEachIndexed { index, block ->
                     key(block.key) {
-                        RenderBlock(block, actions, pinnedKeys, compact, mediaContent, Modifier)
+                        val firstTime = remember { seen.add(block.key) }
+                        RenderBlock(block, actions, pinnedKeys, compact, mediaContent, Modifier.oneUiEntrance(index, enabled = firstTime))
                     }
                 }
             }
@@ -355,7 +364,7 @@ private fun EmptyState(actions: OneUiFeedActions, modifier: Modifier) {
     val haptics = LocalSuperHaptics.current ?: remember(ctx) { SuperHaptics(ctx) }
     val t = oneUiTokens()
     Column(
-        modifier = modifier,
+        modifier = modifier.oneUiEntrance(0),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -427,12 +436,12 @@ private fun BarChip(text: String, onClick: () -> Unit, onLongClick: (() -> Unit)
     val t = oneUiTokens()
     Box(
         modifier = Modifier
+            .oneUiPress(onClick, onLongClick)
             .oneUiGlass(
                 RoundedCornerShape(50),
                 t,
                 fill = if (t.dark) Color.Black.copy(alpha = 0.38f) else Color.White.copy(alpha = 0.62f),
             )
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 16.dp, vertical = 9.dp),
         contentAlignment = Alignment.Center,
     ) {

@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -198,9 +199,9 @@ private fun HeaderIcon(
     Box(
         modifier = Modifier
             .size(42.dp)
+            .oneUiPress(onClick, onLongClick)
             .clip(CircleShape)
-            .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
-            .semantics { contentDescription = description },
+            .semantics { contentDescription = description; role = Role.Button },
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(23.dp))
@@ -211,8 +212,8 @@ private fun HeaderIcon(
 private fun EditPill(t: OneUiTokens, onClick: () -> Unit, content: @Composable () -> Unit) {
     Row(
         modifier = Modifier
+            .oneUiPress(onClick)
             .oneUiGlass(RoundedCornerShape(50), t)
-            .clickable(onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) { content() }

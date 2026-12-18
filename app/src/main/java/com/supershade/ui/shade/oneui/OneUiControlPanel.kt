@@ -288,7 +288,7 @@ fun OneUiControlPanel(
                 onDismissShade = onDismissShade,
             )
         } else if (parts.wideTop.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(PanelGap)) {
+            Row(Modifier.fillMaxWidth().oneUiEntrance(0), horizontalArrangement = Arrangement.spacedBy(PanelGap)) {
                 parts.wideTop.forEach { tile ->
                     key(tile.id) {
                         OneUiWideTile(
@@ -321,7 +321,7 @@ fun OneUiControlPanel(
 
         if (!useVertical && showBrightness) {
             Row(
-                Modifier.fillMaxWidth(),
+                Modifier.fillMaxWidth().oneUiEntrance(2),
                 horizontalArrangement = Arrangement.spacedBy(PanelGap),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -349,7 +349,7 @@ fun OneUiControlPanel(
         if (!compact) {
             if (!useVertical && showVolume) {
                 Row(
-                    Modifier.fillMaxWidth(),
+                    Modifier.fillMaxWidth().oneUiEntrance(3),
                     horizontalArrangement = Arrangement.spacedBy(PanelGap),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -371,11 +371,13 @@ fun OneUiControlPanel(
             }
 
             if (showMedia) {
-                if (hasMedia) mediaContent() else PlayMusicBar(onDismissShade)
+                Box(Modifier.fillMaxWidth().oneUiEntrance(4)) {
+                    if (hasMedia) mediaContent() else PlayMusicBar(onDismissShade)
+                }
             }
 
-            parts.wideBottom.chunked(2).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(PanelGap)) {
+            parts.wideBottom.chunked(2).forEachIndexed { rowIndex, row ->
+                Row(Modifier.fillMaxWidth().oneUiEntrance(5 + rowIndex), horizontalArrangement = Arrangement.spacedBy(PanelGap)) {
                     row.forEach { tile ->
                         key(tile.id) {
                             Box(Modifier.weight(1f)) {
@@ -739,6 +741,7 @@ private fun TileGridCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .oneUiEntrance(1)
             .oneUiGlass(RoundedCornerShape(36.dp), t, fill = t.container)
             .padding(start = 12.dp, end = 12.dp, top = 18.dp, bottom = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
